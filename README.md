@@ -8,7 +8,9 @@
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Claude Skill](https://img.shields.io/badge/Claude-Agent%20Skill-8A2BE2)
 ![Requires](https://img.shields.io/badge/requires-claude--in--chrome-orange)
-![Lang](https://img.shields.io/badge/docs-中文-red)
+![Lang](https://img.shields.io/badge/docs-中文%20%7C%20EN-red)
+
+[中文](README.md) · [English](README_EN.md)
 
 </div>
 
@@ -136,5 +138,5 @@ ux-motion-teardown/                     # 仓库根 = 人类门面
 ---
 
 <div align="center">
-<sub>需要 English README?欢迎 PR 一份 <code>README_EN.md</code>。</sub>
+<sub><a href="README.md">中文</a> · <a href="README_EN.md">English</a> · MIT © JuHaoLi</sub>
 </div>
