@@ -2,134 +2,131 @@
 
 # ux-motion-teardown
 
-**给一个网站链接,拆解它的动效 · 滚动 · 交互设计,产出一份可复用的设计手册 + 可交互结构示意图。**
-*A Claude Skill that reverse-engineers any website's motion / scroll-trigger / UI design into a reusable spec, design manual, and interactive diagram.*
+**Give it a URL — it tears down the site's motion · scroll · interaction design into a reusable design manual + interactive diagram.**
+*A Claude Agent Skill that reverse-engineers any website's motion / scroll-trigger / UI design into a reusable spec, design manual, and interactive diagram.*
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Claude Skill](https://img.shields.io/badge/Claude-Agent%20Skill-8A2BE2)
 ![Requires](https://img.shields.io/badge/requires-claude--in--chrome-orange)
-![Lang](https://img.shields.io/badge/docs-中文%20%7C%20EN-red)
-
-[中文](README.md) · [English](README_EN.md)
 
 </div>
 
 ---
 
-## 这是什么
+## What is this
 
-丢一个链接进来,它驱动**真实浏览器**逐帧观测目标站的动效轨迹、滚动机制、素材与设计 token,反推成一份结构化 `spec.json`(单一真相源),再由同一份 spec 渲染出多种可复用产物。
+Drop in a link and it drives a **real browser** to observe the target site frame-by-frame — motion tracks, scroll mechanism, assets, design tokens — and reverse-engineers them into a structured `spec.json` (single source of truth), from which the same spec renders several reusable artifacts.
 
-一句话比喻:网站动效的「**terraform import + 竣工图测绘师**」——把一个正在运行、源码闭包锁死的站,反推成干净可编辑的参数化蓝图。
+One-line metaphor: a **"terraform import + as-built surveyor"** for web motion — turning a live, closure-locked site into a clean, editable, parameterized blueprint.
 
-**适合**:看懂一个动效站怎么做的 · 复刻前先把它拆清楚 · 把它沉淀成一份 Agent 可执行的设计手册。
-**不适合**:抓正文存 markdown、在 GitHub 上发现/对比仓库、已知要什么只想写动效代码、纯静态 UI 截图 QA —— 这些各有更趁手的工具。
+**Good for**: understanding how a motion site is built · scoping a replica before you build it · distilling a site into an agent-executable design manual.
+**Not for**: scraping article text to markdown, discovering/comparing GitHub repos, writing animation code when you already know what you want, or static UI screenshot QA — each has a better-fit tool.
 
-## ✨ 产出三件套
+## ✨ Three artifacts
 
-| 产物 | 是什么 |
+| Artifact | What it is |
 |---|---|
-| **`spec.json`** | 单一真相源。从运行时反推、带置信度标注的参数化 spec,下面两个产物全从它渲染 |
-| **设计手册 `.md`** | Agent 可执行:精确 CSS 变量 / 逐组件 CSS / 像素坐标表 / 动效轨表 / 代码片段 / 生成前 checklist |
-| **交互示意图 `.html`** | 拖播放头看动效轨、换图/换视频/改文字实时预览 —— 可当"搭自己站"的原型底座 |
+| **`spec.json`** | Single source of truth. A parameterized spec reverse-engineered from runtime, every field confidence-tagged; the two artifacts below both render from it. |
+| **Design manual `.md`** | Agent-executable: exact CSS variables / per-component CSS / pixel-coordinate tables / motion-track tables / code snippets / pre-generation checklist. |
+| **Interactive diagram `.html`** | Drag the playhead to inspect each motion track; swap image/video/text for live preview — usable as a prototype base for your own site. |
 
-## 📂 交付物示例
+## 📂 Example deliverables
 
-`examples/` 放了两份用本 skill 产出的真实交付物(已泛化为可复用模板、不含具体品牌数据),照着就能感受产出格式:
+`examples/` ships two real deliverables produced by this skill (generalized into reusable templates, no brand-specific data) — the fastest way to feel the output format:
 
-| 交付物 | 文件 | 说明 |
+| Deliverable | File | Notes |
 |---|---|---|
-| 🎛 可交互结构示意图 | **[examples/interactive-diagram.html](examples/interactive-diagram.html)** | 拖播放头看每条动效轨、换图/换视频/改文字实时预览。**下载后用浏览器打开**(GitHub 不渲染 HTML) |
-| 📖 设计手册 | **[examples/design-manual.md](examples/design-manual.md)** | Agent 可执行:色彩/字体系统 · 素材坐标表 · 滚动 timeline 配方 · 可跑复刻骨架 |
+| 🎛 Interactive diagram | **[examples/interactive-diagram.html](examples/interactive-diagram.html)** | Drag the playhead; swap image/video/text for live preview. **Download and open in a browser** (GitHub doesn't render HTML). |
+| 📖 Design manual | **[examples/design-manual.md](examples/design-manual.md)** | Agent-executable: color/type system · asset coordinate tables · scroll-timeline recipe · runnable rebuild skeleton. |
 
-## ⚙️ 依赖(重要)
+## ⚙️ Requirements (important)
 
 > [!IMPORTANT]
-> 本 skill **必须连上真实浏览器**,通过 `claude-in-chrome`(Claude 的浏览器 MCP)驱动(`list_connected_browsers` → `select_browser`)。
-> 动效大站多带强反爬,**无头浏览器 / headless QA 工具常被 403** —— 驱动真实浏览器是唯一稳妥路径。连不上时 skill 会**停下给装/登/连三步指引,不硬刚无头**。
+> This skill **requires a real browser**, driven via `claude-in-chrome` (Claude's browser MCP) (`list_connected_browsers` → `select_browser`).
+> Heavy motion sites often ship strong anti-bot; **headless browsers / headless QA tools frequently get 403'd** — driving a real browser is the only reliable path. If it can't connect, the skill **stops and gives install/login/connect steps instead of forcing a headless run**.
 
-- **必需**:claude-in-chrome(真实浏览器 MCP)+ 目标 URL 联网可达。
-- **可选**:需要 Word / PDF 导出时,末尾接现有文档/导出技能或 `pandoc`,不自研。
-- 对 subagent 可用性做优雅降级:自审阶段在 subagent 不可用时跳过并明说,非硬门。
+- **Required**: claude-in-chrome (real-browser MCP) + network access to the target URL.
+- **Optional**: for Word / PDF export, chain an existing doc/export skill or `pandoc` at the end (not reinvented here).
+- Degrades gracefully on subagent availability: the self-check stage is skipped (and says so) when subagents are unavailable — not a hard gate.
 
-## 📥 安装
+## 📥 Install
 
-**方式一 · 插件一键安装(推荐)**
+**Option 1 · Plugin, one-click (recommended)**
 
 ```
 /plugin marketplace add JuHaoLi/ux-motion-teardown
 /plugin install ux-motion-teardown
 ```
 
-**方式二 · 手动**
+**Option 2 · Manual**
 
 ```bash
 git clone https://github.com/JuHaoLi/ux-motion-teardown.git
 cp -r ux-motion-teardown/skills/ux-motion-teardown ~/.claude/skills/
 ```
 
-装好后在 Claude Code 里给出网站链接即可触发。
+Once installed, just give a URL in Claude Code to trigger it.
 
-## 🚀 用法
+## 🚀 Usage
 
-给出网站链接 + 想理解或复刻其动效/滚动/交互设计,例如:
+Provide a site URL + intent to understand or replicate its motion/scroll/interaction design, e.g.:
 
-> 「拆解这个网站的动效」·「逆向这个滚动网站怎么做的」·「分析它的 scroll trigger 设计」·「把这个网站做成设计手册」·「复刻前先帮我拆一下」·「teardown 这个站」
+> "Tear down this site's motion" · "Reverse-engineer how this scroll site works" · "Analyze its scroll-trigger design" · "Turn this site into a design manual" · "Break it down before I replicate it" · "teardown this site"
 
-它会按 **5 阶段**推进(可断点续跑,每步落一个产物):
+It runs in **5 stages** (resumable, one artifact per step):
 
 ```
-0 连通+过预加载+喂滚动 → 1 探栈+分类 → 2 逐帧反推 → 3 落 spec → 4 渲染手册+交互图 → 5 对抗式自审
+0 connect + pass preloader + feed scroll → 1 probe stack + classify → 2 frame-by-frame reverse → 3 land spec → 4 render manual + diagram → 5 adversarial self-check
 ```
 
-## 🗺 支持的站型
+## 🗺 Supported site types
 
-`scrollModel.type`(滚动**机制**)× `elementSource`(内容**在哪**)两维正交组合 —— **先分类,再选模板**:
+`scrollModel.type` (scroll **mechanism**) × `elementSource` (where the **content lives**) — two orthogonal axes, so **classify first, then pick the template**:
 
-- **滚动机制**:`none`(静态/单屏) · `native` · `hijack` · `horizontal` · `paged` · `pinned` · `canvas-experience`
-- **内容位置**:`dom`(真实 DOM 动画) · `canvas-internal`(主叙事在 WebGL) · `mixed`(两者交织)
+- **Scroll mechanism**: `none` (static/single-screen) · `native` · `hijack` · `horizontal` · `paged` · `pinned` · `canvas-experience`
+- **Content location**: `dom` (real DOM animation) · `canvas-internal` (narrative inside WebGL) · `mixed` (both interwoven)
 
-`skills/ux-motion-teardown/assets/` 附了三类站的**参考 spec**(实战验证):
+`skills/ux-motion-teardown/assets/` ships **reference specs** for three site classes (battle-tested):
 
-| 组合 | 代表形态 |
+| Combination | Representative form |
 |---|---|
-| `hijack + dom` | 劫持滚动 + DOM 动画(如头图 2.5×→1× 线性缩回) |
-| `hijack + canvas-internal` | 纯 WebGL 叙事、DOM 极简 → 截图序列帧 |
-| `hijack + mixed` | 3D 主视觉 + 大量动画 DOM 文字段交织 |
+| `hijack + dom` | Hijacked scroll + DOM animation (e.g. a hero image linearly scaling 2.5×→1×) |
+| `hijack + canvas-internal` | Pure-WebGL narrative, minimal DOM → screenshot frame sequence |
+| `hijack + mixed` | 3D hero + many animated DOM text sections interwoven |
 
-## 🏗 工作原理:编译器架构
+## 🏗 How it works: a compiler architecture
 
 ```
-   前端(抽取)              IR(单一真相源)          后端(渲染)
-  ┌────────────┐          ┌────────────┐      ┌─▶ 设计手册.md
-  │ 逐帧观测    │ ─清洗─▶  │ spec.json  │ ─渲染─┼─▶ 交互示意图.html
-  │ rect/style │          │            │      └─▶ 复刻工单 → 喂别的 AI 建站
+   Frontend (extract)        IR (single source of truth)     Backend (render)
+  ┌────────────┐          ┌────────────┐       ┌─▶ design-manual.md
+  │ frame-by-  │ ─clean─▶ │ spec.json  │ ─render┼─▶ interactive-diagram.html
+  │ frame obs. │          │            │       └─▶ rebuild brief → feed another AI
   └────────────┘          └────────────┘
 ```
 
-**铁律**:所有产物只准从同一份 spec 渲染,渲染层禁止另填数据(否则多份真相必漂移)。其他红线:实测 vs 推断分层标注、绝不硬编取不到的参数、同图缩放≠换图、canvas 取不到字节用坐标+占位不伪造像素。
+**Iron rule**: every artifact renders from the same spec; the render layer may never inject its own data (or the truths drift). Other red lines: measured-vs-inferred tagging, never hardcode values you couldn't measure, same-image-scaled ≠ two images, and when canvas bytes are unavailable use coordinates + placeholders instead of faking pixels.
 
-## 📁 仓库结构
+## 📁 Repository layout
 
 ```
-ux-motion-teardown/                     # 仓库根 = 人类门面
-├── README.md                           # 本文件
+ux-motion-teardown/                     # repo root = human-facing
+├── README.md                           # this file
 ├── LICENSE                             # MIT
-├── .claude-plugin/                     # 插件清单(支持 /plugin marketplace add)
+├── .claude-plugin/                     # plugin manifest (enables /plugin marketplace add)
 │   ├── marketplace.json
 │   └── plugin.json
-├── examples/                           # 两份产出示例(可交互示意图 + 设计手册)
+├── examples/                           # two output samples (interactive diagram + design manual)
 └── skills/
-    └── ux-motion-teardown/             # ← 可移植技能本体(被安装/复制的就这个)
-        ├── SKILL.md                    # 主入口:5 阶段主流程 + 红线
-        ├── references/*.md             # 7 个方法论分册(按需加载)
+    └── ux-motion-teardown/             # ← the portable skill itself (this is what gets installed)
+        ├── SKILL.md                    # entry: 5-stage flow + red lines
+        ├── references/*.md             # 7 methodology modules (loaded on demand)
         └── assets/                     # diagram-template.html + example-*.spec.json
 ```
 
-## ⚠️ 免责声明
+## ⚠️ Disclaimer
 
-- 本工具用于**学习、研究与设计复刻参考**。用它拆解你自己的目标站时,产出会含该站布局/文案/资源信息,版权归原站所有;请在**合理使用**范围内使用,勿直接搬运受版权保护的素材。
-- `examples/` 的示例交付物已**泛化为通用模板**(占位文案 + 来源匿名、不含具体品牌数据),仅作产出格式说明。
+- This tool is for **learning, research, and design-replication reference**. When you tear down your own target site, the output will contain that site's layout/copy/asset info, whose copyright belongs to the original site; use it within **fair use** and don't lift copyrighted assets verbatim.
+- The deliverables in `examples/` have been **generalized into neutral templates** (placeholder copy, anonymized source, no brand-specific data) — for output-format illustration only.
 
 ## 📄 License
 
@@ -138,5 +135,5 @@ ux-motion-teardown/                     # 仓库根 = 人类门面
 ---
 
 <div align="center">
-<sub><a href="README.md">中文</a> · <a href="README_EN.md">English</a> · MIT © JuHaoLi</sub>
+<sub>MIT © JuHaoLi</sub>
 </div>
