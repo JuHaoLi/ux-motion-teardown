@@ -1,0 +1,20 @@
+{
+  "name": "ux-motion-teardown",
+  "version": "1.0.0",
+  "description": "拆解网站的动效/滚动/交互设计，产出 spec + 设计手册 + 可交互结构示意图。Reverse-engineer a website's motion / scroll-trigger / interaction design into a reusable spec, design manual, and interactive diagram.",
+  "author": {
+    "name": "JuHaoLi"
+  },
+  "homepage": "https://github.com/JuHaoLi/ux-motion-teardown",
+  "license": "MIT",
+  "keywords": [
+    "claude-skill",
+    "scroll-animation",
+    "scrollytelling",
+    "motion-design",
+    "teardown",
+    "reverse-engineering",
+    "gsap",
+    "webgl"
+  ]
+}

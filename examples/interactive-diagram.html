@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll Motion Structure Diagram · Template</title>
+<style>
+  :root{
+    --bg:#f4f3f1; --stage:#f5f5f5; --ink:#111; --muted:#7d756c; --line:#d9d4cc;
+    --blue:#26346b; --gold:#b8923f; --teal:#2f8f86; --taupe:#7c6758; --paper:#fffdfa;
+    --sans:'Jost','Century Gothic',system-ui,-apple-system,sans-serif;
+    --serif:'Cormorant Garamond','Georgia',serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--blue)}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 26px 80px}
+  header h1{font-weight:300;letter-spacing:.04em;text-transform:uppercase;font-size:30px;margin:0 0 6px}
+  header .sub{font-family:var(--serif);font-size:19px;color:var(--muted);margin:0 0 16px;font-style:italic}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+  .chip{font-size:11px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);
+    border-radius:999px;padding:5px 11px;color:var(--muted);background:var(--paper)}
+  .hint{font-size:13px;color:var(--muted);margin:14px 0 22px;padding:10px 14px;border-left:3px solid var(--blue);background:var(--paper)}
+  .hint b{color:var(--ink)}
+
+  .stage{display:grid;grid-template-columns:380px 1fr;gap:30px;align-items:start}
+  @media(max-width:880px){.stage{grid-template-columns:1fr}}
+
+  /* ===== LEFT: sticky viewport sim ===== */
+  .left{position:sticky;top:18px}
+  .vp-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .viewport{position:relative;width:100%;aspect-ratio:1280/587;background:var(--stage);
+    border:1px solid var(--line);overflow:hidden;border-radius:4px;box-shadow:0 8px 30px rgba(0,0,0,.06)}
+  .pv{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:9px;letter-spacing:.06em;color:#fff;transition:none}
+  /* chrome */
+  .pv-chrome{position:absolute;inset:0;pointer-events:none;z-index:40}
+  .pv-sound{position:absolute;top:8px;left:10px;font-size:8px;letter-spacing:.14em;color:var(--ink);text-decoration:line-through}
+  .pv-logo{position:absolute;top:7px;left:50%;transform:translateX(-50%);font-family:var(--serif);font-style:italic;font-size:13px;color:var(--ink)}
+  .pv-close{position:absolute;top:7px;right:9px;width:15px;height:15px;border:1px solid var(--line);background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--ink)}
+  .pv-prog{position:absolute;left:7px;top:30%;width:2px;height:40%;background:var(--line)}
+  .pv-prog::before{content:"";position:absolute;left:-1px;top:0;width:4px;background:var(--ink);height:var(--pp,0%)}
+  /* watch */
+  .pv-watch{position:absolute;z-index:10;border-radius:50%;border:2px solid #9a9a9a;
+    background:radial-gradient(circle at 38% 32%,#e9e9ec,#b9bcc2 60%,#8b8e95);color:#555;font-size:8px}
+  /* head macro image */
+  .pv-media1{position:absolute;z-index:20;background:linear-gradient(135deg,#cfcfd4,#8d9097 70%,#6f7177);color:#fff;
+    border:1px solid rgba(0,0,0,.08)}
+  .pv-gallery .g{position:absolute;background:linear-gradient(135deg,#c7c2bb,#9a948c);color:#fff;font-size:8px;
+    display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,.08)}
+  .pv-title{position:absolute;left:8%;right:8%;top:54%;text-align:center;z-index:25}
+  .pv-title .t{font-weight:300;text-transform:uppercase;letter-spacing:.05em;line-height:1.05;color:#1a1a1a;font-size:17px;white-space:nowrap;overflow:hidden}
+  .pv-allpics{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);z-index:26;background:#fff;
+    color:#111;font-size:8px;letter-spacing:.1em;text-transform:uppercase;padding:6px 0;border:1px solid var(--line);
+    overflow:hidden;white-space:nowrap;border-radius:2px}
+  .pv-360{position:absolute;left:50%;top:78%;transform:translateX(-50%);z-index:25;width:34px;height:34px;border:1px solid #aaa;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;color:#777}
+  .pv-video{position:absolute;inset:0;z-index:15;background:repeating-linear-gradient(45deg,#2b2b2e,#2b2b2e 6px,#343438 6px,#343438 12px);color:#ddd}
+  .pv-slider{position:absolute;left:0;top:32%;height:36%;z-index:18;display:flex;gap:6px;align-items:center}
+  .pv-slider .s{height:100%;aspect-ratio:3/4;background:linear-gradient(135deg,#bdb7af,#928c84);border:1px solid rgba(0,0,0,.08)}
+  .pv-card{position:absolute;left:30%;right:30%;top:30%;bottom:30%;z-index:30;background:rgba(255,255,255,.95);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#111;font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+  .pv-card .btn{background:#000;color:#fff;font-size:7px;padding:6px 10px;letter-spacing:.1em}
+  .pv-cta{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .pv-cta .big{font-weight:300;text-transform:uppercase;letter-spacing:.05em;font-size:20px;color:#1a1a1a;text-align:center;line-height:1.05}
+  .pv-cta .ret{font-size:8px;letter-spacing:.2em;color:#555;border-bottom:1px solid #555;padding-bottom:3px}
+  /* products (mini-viewport) */
+  .pv-products{position:absolute;inset:0;z-index:16}
+  .pv-products .pd{position:absolute;background:linear-gradient(135deg,#cbc6bf,#8f8981);border:1px solid rgba(0,0,0,.08);color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center}
+  /* uploaded media fill */
+  .hasmedia{color:transparent!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+  .pv-media1 video.uplv,.pv-gallery .g video.uplv,.pv-video video.uplv,.pv-slider .s video.uplv,.pv-products .pd video.uplv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  /* uploader panel */
+  .uploader{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:12px 14px}
+  .up-hint{font-size:11px;color:var(--muted);line-height:1.55}
+  .up-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;margin-bottom:8px}
+  .up-head .x{cursor:pointer;color:var(--muted);border:none;background:none;font-size:17px;line-height:1}
+  .up-slot{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px dashed var(--line)}
+  .up-slot:first-child{border-top:none}
+  .up-thumb{width:46px;height:46px;flex:0 0 46px;border:1px solid var(--line);border-radius:3px;background:#efece6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:8px;color:#b3a89c;overflow:hidden}
+  .up-thumb video{width:100%;height:100%;object-fit:cover}
+  .up-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .up-meta .nm{font-size:11px;font-weight:500}
+  .up-drop{font-size:10px;color:var(--blue);border:1px dashed var(--blue);border-radius:3px;padding:4px 8px;cursor:pointer;display:inline-block;background:rgba(38,52,107,.04);width:max-content}
+  .up-drop.drag{background:rgba(38,52,107,.16)}
+  .up-clear{font-size:10px;color:#a23;border:none;background:none;cursor:pointer;padding:0;text-align:left;width:max-content}
+  /* 可直接编辑的文字 */
+  .editable{cursor:text;pointer-events:auto}
+  .editable:hover{outline:1px dashed rgba(38,52,107,.55);outline-offset:1px}
+  .editable:focus{outline:1.5px solid var(--blue);background:rgba(38,52,107,.08);clip-path:none!important;opacity:1!important;z-index:60}
+  /* 补渲染的文字层(导语/图注/段落/Instagram) */
+  .pv-intro{position:absolute;left:13%;right:13%;top:28%;z-index:24;font-family:var(--serif);font-size:12px;line-height:1.5;text-align:center;color:#1a1a1a}
+  .pv-cap{position:absolute;z-index:24;font-size:8px;letter-spacing:.05em;text-transform:uppercase;color:#222;line-height:1.4}
+  .pv-speedo{position:absolute;right:9%;top:26%;width:46%;z-index:24;font-family:var(--serif);font-size:11px;line-height:1.5;color:#1a1a1a}
+  .pv-ig{position:absolute;left:8%;right:8%;top:32%;z-index:24;text-align:center}
+  .pv-ig .big{font-weight:300;text-transform:uppercase;font-size:15px;line-height:1.12;color:#1a1a1a;letter-spacing:.04em}
+  .pv-ig .h{font-size:8px;letter-spacing:.12em;margin-top:7px;color:#333}
+
+  .readout{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+  .readout .row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--line)}
+  .readout .row:last-child{border:0}
+  .readout .k{color:var(--muted);letter-spacing:.04em}
+  .readout .v{font-variant-numeric:tabular-nums;font-weight:500}
+  .active-list{margin-top:10px;display:flex;flex-direction:column;gap:5px;min-height:60px}
+  .ae{font-size:11px;padding:5px 9px;border-radius:3px;border-left:3px solid #ccc;background:#fff;color:#333}
+
+  /* ===== RIGHT: scroll timeline ===== */
+  .right{position:relative}
+  .tl-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .tl-head h2{font-weight:300;letter-spacing:.06em;text-transform:uppercase;font-size:15px;margin:0}
+  .tl-head .scl{font-size:11px;color:var(--muted)}
+  .timeline{position:relative;border-left:2px solid var(--ink);margin-left:64px}
+  .axis-tick{position:absolute;left:-64px;width:64px;text-align:right;padding-right:8px;font-size:10px;color:var(--muted);
+    font-variant-numeric:tabular-nums;transform:translateY(-50%)}
+  .axis-tick::after{content:"";position:absolute;right:-2px;top:50%;width:6px;height:1px;background:var(--ink)}
+  .sec{position:absolute;left:0;width:150px;border:1px solid var(--line);background:var(--paper);border-radius:3px;
+    padding:6px 8px;overflow:hidden}
+  .sec .sn{font-size:11px;font-weight:500;letter-spacing:.03em}
+  .sec .sd{font-size:9px;color:var(--muted);margin-top:2px;line-height:1.3}
+  .sec .yr{font-size:8px;color:#b3a89c;font-variant-numeric:tabular-nums;margin-top:3px}
+  /* effect bars */
+  .fx{position:absolute;border-radius:3px;color:#fff;font-size:9px;letter-spacing:.02em;
+    padding:3px 6px;overflow:hidden;cursor:default;opacity:.9}
+  .fx .fl{font-weight:600;white-space:nowrap}
+  .fx .fp{font-size:8px;opacity:.9;white-space:nowrap}
+  .fx.zoom{background:var(--gold)} .fx.par{background:var(--blue)} .fx.stag{background:var(--teal)}
+  .fx.rev{background:#a59b8c} .fx.pin{background:#3a3a3a} .fx.media{background:#5b5750} .fx.act{box-shadow:0 0 0 2px #fff,0 0 0 4px currentColor}
+  .fx.upl{cursor:pointer;z-index:46}
+  .fx.upl::after{content:"＋";position:absolute;right:3px;top:2px;font-size:9px;font-weight:700;background:rgba(255,255,255,.9);color:#111;border-radius:3px;line-height:1;padding:1px 3px}
+  .fx.sel{outline:2px solid #fff;box-shadow:0 0 0 2px var(--blue),0 0 10px rgba(38,52,107,.5)}
+  .fx.hasimg::before{content:"";position:absolute;inset:0;background-size:cover;background-position:center;opacity:.5}
+  /* playhead */
+  .playhead{position:absolute;left:-70px;right:-8px;height:0;border-top:2px dashed var(--blue);z-index:50;cursor:grab}
+  .playhead .knob{position:absolute;left:-70px;top:-11px;background:var(--blue);color:#fff;font-size:10px;
+    font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:3px;white-space:nowrap}
+  .playhead .dot{position:absolute;left:-6px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid #fff}
+  .scrubzone{position:absolute;left:-70px;right:-8px;top:0;bottom:0;z-index:45;cursor:crosshair}
+
+  /* legend + cards */
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0 18px;font-size:12px;color:#444}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .card{border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:14px 16px}
+  .card h3{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.02em}
+  .card .tag{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#fff;padding:2px 7px;border-radius:999px}
+  .card p{margin:8px 0 0;font-size:12px;color:#555;line-height:1.5}
+  .card code{background:#efece6;padding:1px 5px;border-radius:3px;font-size:11px;font-variant-numeric:tabular-nums}
+  footer{margin-top:34px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Section Headline Goes Here</h1>
+    <p class="sub">Brand Name · Campaign / Chapter — 结构与滚动动效示意图</p>
+    <div class="chips">
+      <span class="chip">Nuxt · Vue</span><span class="chip">Lenis 平滑滚动</span>
+      <span class="chip">GSAP scrub(无 pin)</span><span class="chip">WebGL 主角</span>
+      <span class="chip">Bootstrap 栅格</span><span class="chip">滚动空间 11334px</span>
+    </div>
+    <div class="hint">👉 <b>拖动右侧蓝色播放头</b>(或在时间线轨道上点击/拖动)来移动滚动位置。左侧"迷你视口"会实时模拟该 <code>scrollTop</code> 下的画面,正在触发的效果会高亮。<b>重点看:头图从 2.5× 满屏微距如何线性缩回原寸,以及 5 张图错峰进场的视差。</b> 🆕 点时间线里带「＋」的模块可传本地图片/视频;左侧预览里<b>带虚线框的文字点一下即可直接改</b>(标题/导语/图注/按钮/CTA/Instagram)。</div>
+  </header>
+
+  <div class="stage">
+    <!-- LEFT -->
+    <div class="left">
+      <p class="vp-label">迷你视口模拟(1280×587)</p>
+      <div class="viewport" id="vp">
+        <div class="pv-watch" id="pvWatch" style="left:38%;top:26%;width:24%;aspect-ratio:1;">3D 主角<br>(钉死)</div>
+        <div class="pv-media1" id="pvMedia1">Media #1</div>
+        <div class="pv-gallery" id="pvGallery"></div>
+        <div class="pv-video" id="pvVideo" style="display:none">视频 全出血</div>
+        <div class="pv-products" id="pvProducts" style="display:none"></div>
+        <div class="pv-slider" id="pvSlider" style="display:none"></div>
+        <div class="pv-title" id="pvTitle"><div class="t" id="pvT1">SECTION TITLE</div><div class="t" id="pvT2">SUBTITLE LINE</div></div>
+        <div class="pv-360" id="pv360">360°</div>
+        <div class="pv-allpics" id="pvAllpics">▣ ALL PICTURES</div>
+        <div class="pv-card" id="pvCard" style="display:none"><span id="pvCardTxt">More information<br>about the product</span><div class="btn" id="pvCardBtn">CONTACT US</div></div>
+        <div class="pv-cta" id="pvCta" style="display:none"><div class="big" id="pvCtaBig">CONTINUE<br>THE STORY</div><div class="ret" id="pvCtaRet">BACK</div></div>
+        <div class="pv-intro" id="pvIntro" style="display:none">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Introductory lead paragraph describing the brand or product in one or two evocative sentences.</div>
+        <div class="pv-cap" id="pvCap1" style="display:none;left:6%;bottom:10%;max-width:46%">SHORT ALL-CAPS CAPTION HIGHLIGHTING A KEY FEATURE OR VARIANT</div>
+        <div class="pv-cap" id="pvCap2" style="display:none;right:6%;top:44%;max-width:40%">SECONDARY CAPTION LINE FOR A SUPPORTING DETAIL</div>
+        <div class="pv-speedo" id="pvSpeedo" style="display:none">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Descriptive paragraph outlining the product's distinctive design cues and character.</div>
+        <div class="pv-ig" id="pvIg" style="display:none"><div class="big" id="pvIgBig">JOIN OUR COMMUNITY ON INSTAGRAM</div><div class="h" id="pvIgHandle">@YOURHANDLE</div></div>
+        <div class="pv-chrome">
+          <div class="pv-sound" id="pvSound">SOUND</div><div class="pv-logo" id="pvLogo">Brand</div><div class="pv-close">✕</div>
+          <div class="pv-prog" id="pvProg"></div>
+        </div>
+      </div>
+      <div class="readout">
+        <div class="row"><span class="k">scrollTop</span><span class="v" id="roScroll">0 px</span></div>
+        <div class="row"><span class="k">所在段</span><span class="v" id="roSec">heroBlock</span></div>
+        <div class="row"><span class="k">头图 scale</span><span class="v" id="roScale">2.50×</span></div>
+        <div class="row"><span class="k">进度</span><span class="v" id="roPct">0%</span></div>
+      </div>
+      <p class="vp-label" style="margin-top:14px">正在触发</p>
+      <div class="active-list" id="activeList"></div>
+      <p class="vp-label" style="margin-top:14px">上传本地素材</p>
+      <div class="uploader" id="uploader">
+        <div class="up-hint" id="upHint">🖼️ 点右侧时间线里带「＋」的模块(头图 / 图2-5 / 视频 / 产品 / 轮播),把本地<b>图片或视频</b>传进去 — 左侧会按真实动效(cover 裁切 + 缩放/视差/升起)显现;纯本地、不上传、刷新即清。</div>
+        <div id="upBody" style="display:none">
+          <div class="up-head"><span id="upTitle"></span><button class="x" id="upClose">×</button></div>
+          <div id="upSlots"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+      <div class="tl-head"><h2>滚动时间线 (scrollTop 0 → 10747)</h2><span class="scl" id="tlScale"></span></div>
+      <div class="timeline" id="timeline">
+        <div class="scrubzone" id="scrubzone"></div>
+        <div class="playhead" id="playhead"><div class="knob" id="phKnob">0 px</div><div class="dot"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#3a3a3a"></i>WebGL 钉死(pin)</span>
+    <span><i style="background:#b8923f"></i>缩放 / 镜头(zoom)</span>
+    <span><i style="background:#26346b"></i>视差位移(parallax)</span>
+    <span><i style="background:#2f8f86"></i>逐字 stagger</span>
+    <span><i style="background:#a59b8c"></i>文字 scrub 淡入(reveal)</span>
+    <span><i style="background:#5b5750"></i>媒体块(video/slider/cta)</span>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <footer>
+    通用模板:滚动叙事页的结构 + 动效示意骨架(占位文案为 Lorem 风,替换成目标站内容即可复用)。
+    分段 / 效果条 / 视差系数 / 时长等数值为示例值,套用具体网站时按目标站数据替换。通用滚动叙事页示例。
+  </footer>
+</div>
+
+<script>
+const MAX=10747, TLH=1180;            // 滚动空间 & 时间线像素高
+const y2px = y => Math.round(y/MAX*TLH);
+
+// ---- 分段 ----
+const sections=[
+  {n:'heroBlock',y:0,h:613,d:'360° 主视觉 + 逐字巨标题'},
+  {n:'scrollMediasBlock',y:677,h:3177,d:'头图微距拉远 + 5图多层视差'},
+  {n:'(interstitial)',y:3854,h:1374,d:'镜头回主角 + 说明段'},
+  {n:'videoBlock',y:5228,h:664,d:'全出血主视频'},
+  {n:'productsBlock',y:6105,h:1116,d:'2× parallaxMediaElt 产品图'},
+  {n:'textBlock',y:8417,h:207,d:'Instagram 社群召集'},
+  {n:'sliderBlock',y:8837,h:523,d:'横向轮播 trackOuter 5116px'},
+  {n:'textBlock--contact',y:9573,h:960,d:'双图底 + 白卡 + 黑 CTA'},
+  {n:'pushPageBlock',y:10747,h:587,d:'CONTINUE THE STORY'},
+];
+
+// ---- 效果条 (scrollTop 区间) ----  type: pin/zoom/par/stag/rev/media ; lane: 列序
+const effects=[
+  {id:'canvas',t:'pin', lane:0,a:0,b:4200, l:'WebGL 表 钉死',p:'视差系数 0 · absolute'},
+  {id:'allpics',t:'rev',lane:0,a:0,b:1343,l:'ALL PICTURES',p:'宽 0→166px 展开'},
+  {id:'stag',t:'stag',lane:1,a:896,b:1343,l:'标题逐字 stagger',p:'~10字符 阶梯淡入 ·2行'},
+  {id:'m1',t:'zoom',lane:1,a:800,b:2400,l:'头图 2.5×→1×',p:'线性 scrub · ease:none · clamp'},
+  {id:'m2',t:'par',lane:2,a:2200,b:3000,l:'图2 视差',p:'k=0.87 · ~1.10×'},
+  {id:'m3',t:'par',lane:3,a:2400,b:3200,l:'图3 视差',p:'k=1.05 · ~1.10×'},
+  {id:'m4',t:'par',lane:2,a:2600,b:3600,l:'图4 视差',p:'k=0.81 · ~1.10×'},
+  {id:'m5',t:'par',lane:3,a:3200,b:3800,l:'图5 视差',p:'k=1.06 · ~1.10×'},
+  {id:'rev1',t:'rev',lane:1,a:3000,b:4478,l:'段落 scrub 淡入',p:'opacity 0→1'},
+  {id:'video',t:'media',lane:0,a:5228,b:5892,l:'视频块',p:'1920×1080 全出血'},
+  {id:'prod',t:'par',lane:2,a:6105,b:7221,l:'产品图视差',p:'parallaxMediaElt ×2'},
+  {id:'rev2',t:'rev',lane:1,a:6000,b:7165,l:'文字 scrub 淡入',p:'opacity 0→1'},
+  {id:'ig',t:'rev',lane:3,a:8000,b:8624,l:'Instagram 文字',p:'居中渐显'},
+  {id:'slider',t:'media',lane:0,a:8837,b:9360,l:'横向轮播',p:'translateX scrub(推断)'},
+  {id:'card',t:'media',lane:2,a:9573,b:10533,l:'联系白卡',p:'双表底 + 黑 CTA'},
+  {id:'cta',t:'media',lane:0,a:10747,b:11200,l:'结尾 CTA',p:'CONTINUE / RETOUR'},
+];
+
+// ---- 可上传图片/视频的模块 → 迷你视口槽位 ----  (效果条 id → 槽位)
+const SLOTMAP={
+  m1:    {name:'头图 · Media #1',  focus:1150, slots:[{el:'pvMedia1',label:'头图(满屏微距)'}]},
+  m2:    {name:'画廊 · 图2',       focus:2550, slots:[{el:'g0',label:'图2'}]},
+  m3:    {name:'画廊 · 图3',       focus:2800, slots:[{el:'g1',label:'图3'}]},
+  m4:    {name:'画廊 · 图4',       focus:3050, slots:[{el:'g2',label:'图4'}]},
+  m5:    {name:'画廊 · 图5',       focus:3450, slots:[{el:'g3',label:'图5'}]},
+  video: {name:'视频块',           focus:5560, slots:[{el:'pvVideo',label:'视频文件 或 封面图',video:true}]},
+  prod:  {name:'产品块 ×2',        focus:6600, slots:[{el:'prod0',label:'产品图1'},{el:'prod1',label:'产品图2'}]},
+  slider:{name:'横向轮播 ×5',      focus:9080, slots:[0,1,2,3,4].map(i=>({el:'sl'+i,label:'轮播'+(i+1)}))},
+};
+
+const LANEW=115, LANEX0=165, LANEGAP=8; // 效果条列布局
+
+const tl=document.getElementById('timeline');
+tl.style.height=TLH+'px';
+document.getElementById('tlScale').textContent='1px ≈ '+(MAX/TLH).toFixed(1)+' scroll · 比例 '+(TLH/MAX*100|0)/100;
+
+// 轴刻度
+[0,2000,4000,6000,8000,10000,10747].forEach(v=>{
+  const d=document.createElement('div');d.className='axis-tick';d.style.top=y2px(v)+'px';d.textContent=v;tl.appendChild(d);
+});
+// 分段块
+sections.forEach(s=>{
+  const d=document.createElement('div');d.className='sec';
+  d.style.top=y2px(s.y)+'px';d.style.height=Math.max(y2px(s.h),20)+'px';
+  d.innerHTML='<div class="sn">'+s.n+'</div><div class="sd">'+s.d+'</div><div class="yr">y '+s.y+'–'+(s.y+s.h)+'</div>';
+  tl.appendChild(d);
+});
+// 效果条
+const fxEls={};
+effects.forEach(f=>{
+  const d=document.createElement('div');d.className='fx '+f.t;d.dataset.id=f.id;
+  const top=y2px(f.a), hgt=Math.max(y2px(f.b-f.a),16);
+  d.style.top=top+'px';d.style.height=hgt+'px';
+  d.style.left=(LANEX0+f.lane*(LANEW+LANEGAP))+'px';d.style.width=LANEW+'px';
+  d.innerHTML='<div class="fl">'+f.l+'</div><div class="fp">'+f.p+'</div>';
+  if(SLOTMAP[f.id]){ d.classList.add('upl'); d.addEventListener('click',ev=>{ev.stopPropagation(); selectModule(f.id);}); }
+  tl.appendChild(d);fxEls[f.id]=d;
+});
+
+// ---- 卡片 ----
+const cardData=[
+  {t:'pin',c:'#3a3a3a',h:'① WebGL 主角钉死',b:'全屏 <code>canvas</code>(1920×880 backing)<code>position:absolute</code> top0,但视差系数 <code>0</code> — 全程不随内层滚动。滚动 0→1300 只驱动 <b>3D 相机推近</b>成微距。<b>换你自己模型即可</b>。'},
+  {t:'zoom',c:'#b8923f',h:'② 头图 2.5×→1× 线性缩回',b:'<code>scrollMediasBlock1</code> 入场即满屏微距(宽1408),随滚动 <code>800→2400</code> <b>线性</b>缩回原寸(563)。每200px掉~114px → <code>ease:"none"</code> + 两端 clamp。<b>同一张图,非换图</b>。'},
+  {t:'par',c:'#26346b',h:'③ 5图多层视差',b:'按 scrollTop <code>200/2200/2400/2600/3200</code> 错峰进场;各给不同视差系数 <code>0.51 / 0.87 / 1.05 / 0.81 / 1.06</code>(<1慢=后景,>1快=前景)造景深。除头图外均 ~1.10× 微缩放,opacity 恒1。'},
+  {t:'stag',c:'#2f8f86',h:'④ 标题逐字 stagger',b:'scrollTop <code>896→1343</code>(447px)内,~10字符起始 opacity 阶梯 <code>0.85→0</code> 依次到1 = SplitText 逐字淡入,两行。'},
+  {t:'rev',c:'#a59b8c',h:'⑤ 文字 scrub 淡入',b:'各段段落/字幕随进入视口做 <code>opacity 0→1</code> scrub(区间近似)。注意:这与③的图区分 — 图靠位移+缩放,文字才淡入。'},
+  {t:'media',c:'#5b5750',h:'⑥ 视频 / 轮播 / CTA',b:'视频全出血 cover;<code>sliderBlock__trackOuter</code> 宽5116px、<code>animation:none</code> → 非CSS autoplay,JS/滚动驱动(推断横向 scrub);结尾联系白卡 + 黑 CTA。'},
+];
+const cards=document.getElementById('cards');
+cardData.forEach(c=>{
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML='<span class="tag" style="background:'+c.c+'">'+c.t+'</span><h3 style="margin-top:8px">'+c.h+'</h3><p>'+c.b+'</p>';
+  cards.appendChild(d);
+});
+
+// ---- 交互 ----
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const prog=(S,a,b)=>clamp((S-a)/(b-a),0,1);
+const easeOut=t=>1-Math.pow(1-clamp(t,0,1),3);
+// 边缘淡入淡出:在 [a,b] 内为1,两侧各 fade 像素渐变
+const fadeOp=(S,a,b,fade)=>clamp(Math.min((S-(a-fade))/fade,((b+fade)-S)/fade),0,1);
+const ph=document.getElementById('playhead'), knob=document.getElementById('phKnob');
+const E={ watch:pvWatch,m1:pvMedia1,gal:pvGallery,title:pvTitle,t1:pvT1,t2:pvT2,allpics:pvAllpics,
+  p360:pv360,video:pvVideo,slider:pvSlider,products:pvProducts,card:pvCard,cta:pvCta,prog:pvProg,
+  intro:pvIntro,cap1:pvCap1,cap2:pvCap2,speedo:pvSpeedo,ig:pvIg };
+
+// 画廊小图(图2-5)在迷你视口里的基准位置(x%,基准宽%)
+const gal=[{x:58,w:18,c:'图2'},{x:64,w:34,c:'图3'},{x:6,w:42,c:'图4'},{x:70,w:18,c:'图5'}];
+const galRange=[[2200,3000],[2400,3200],[2600,3600],[3200,3800]];
+gal.forEach((g,i)=>{const d=document.createElement('div');d.className='g';d.id='g'+i;d.textContent=g.c;E.gal.appendChild(d);});
+// slider boxes
+for(let i=0;i<5;i++){const s=document.createElement('div');s.className='s';s.id='sl'+i;E.slider.appendChild(s);}
+// products boxes
+[0,1].forEach(i=>{const d=document.createElement('div');d.className='pd';d.id='prod'+i;d.textContent='产品'+(i+1);E.products.appendChild(d);});
+
+function setSec(S){
+  let cur=sections[0];
+  for(const s of sections){ if(S>=s.y) cur=s; }
+  return cur.n;
+}
+
+function update(S){
+  S=clamp(S,0,MAX);
+  // playhead
+  ph.style.top=y2px(S)+'px'; knob.textContent=Math.round(S)+' px';
+  // readout
+  roScroll.textContent=Math.round(S)+' px';
+  roPct.textContent=Math.round(S/MAX*100)+'%';
+  roSec.textContent=setSec(S);
+  E.prog.style.setProperty('--pp',(S/MAX*100)+'%');
+
+  // 头图 scale 2.5→1 over 800..2400
+  const sc=clamp(lerp(2.5,1,prog(S,800,2400)),1,2.5);
+  roScale.textContent=sc.toFixed(2)+'×';
+
+  // ---- 迷你视口元素 ----
+  const inHero = S<677;
+  // watch: 钉死, hero 阶段强可见, 之后随相机退场淡出(到~1300)
+  E.watch.style.opacity = S<1500 ? 1 : 0.12;
+  E.watch.style.display = (S<3854||S>=5892&&S<8000)?'flex':'flex';
+  E.p360.style.opacity = S<677?1:0;
+
+  // 标题: hero 出现; 逐字 stagger 896→1343 用 clip 宽度模拟
+  const titleVisible = S<1900;
+  E.title.style.opacity = titleVisible?1:0;
+  const cp=prog(S,896,1343);
+  E.t1.style.clipPath='inset(0 '+(100-cp*100)+'% 0 0)';
+  E.t2.style.clipPath='inset(0 '+(100-clamp((cp-0.15)/0.85,0,1)*100)+'% 0 0)';
+
+  // ALL PICTURES: 宽度 0→100% over 0..1343, S>2600 收起
+  const apw=(S<2600)?prog(S,200,1343):0;
+  E.allpics.style.width=(apw*62)+'%'; E.allpics.style.opacity=apw>0.02?1:0;
+
+  // 头图#1: 从下方缓缓升起 + 随滚动 2.5×→1× 缩小(边缘淡入淡出)
+  {
+    const a=200,b=2700;
+    const op=fadeOp(S,a,b,300);
+    E.m1.style.opacity=op; E.m1.style.display=op>0.01?'flex':'none';
+    if(op>0.01){
+      const w=22*sc, h=w*1.33;
+      E.m1.style.width=w+'%'; E.m1.style.height=h+'%';
+      E.m1.style.left=(50-w/2)+'%';
+      const pp=easeOut(prog(S,a,b));        // 从下往上穿过视口
+      E.m1.style.top=lerp(96,-22,pp)+'%';
+      E.m1.style.fontSize=(8+sc*2)+'px';
+    }
+  }
+
+  // 画廊图2-5:从下往上缓缓升起 + 边缘淡入淡出
+  gal.forEach((g,i)=>{
+    const el=document.getElementById('g'+i);
+    const [a,b]=galRange[i];
+    const op=fadeOp(S,a,b,360);
+    el.style.opacity=op; el.style.display=op>0.01?'flex':'none';
+    if(op>0.01){
+      el.style.width=g.w+'%'; el.style.height=(g.w*1.33)+'%';
+      el.style.left=g.x+'%';
+      const pp=easeOut(prog(S,a-360,b+360));
+      el.style.top=lerp(100,-28,pp)+'%';
+    }
+  });
+
+  // 视频:从下方缓缓升起,入场偏大(1.18×)再缩到 1.0 贴满
+  {
+    const a=5228,b=5892;
+    const op=fadeOp(S,a,b,340);
+    E.video.style.opacity=op; E.video.style.display=op>0.01?'flex':'none';
+    if(op>0.01){
+      const ein=easeOut(clamp((S-(a-340))/620,0,1)); // 0=下方偏大 → 1=就位
+      const ty=lerp(75,0,ein);    // 从 75% 下方升起到 0
+      const scl=lerp(1.18,1.0,ein); // 先大后小
+      E.video.style.transform='translateY('+ty+'%) scale('+scl+')';
+    }
+  }
+
+  // 产品块:2 张竖图从下升起(parallaxMediaElt),轻错峰
+  {
+    const a=6105,b=7221;
+    const op=fadeOp(S,a,b,340);
+    E.products.style.display=op>0.01?'block':'none';
+    if(op>0.01){
+      const conf=[{x:15,w:31},{x:53,w:31}];
+      [0,1].forEach(i=>{
+        const el=document.getElementById('prod'+i), c=conf[i];
+        el.style.opacity=op; el.style.width=c.w+'%'; el.style.height='64%'; el.style.left=c.x+'%';
+        const pp=easeOut(prog(S,a-340+i*260,b+340));
+        el.style.top=lerp(102,-26,pp)+'%';
+      });
+    }
+  }
+
+  // slider:从下方升起淡入 + 横向平移
+  {
+    const a=8837,b=9400;
+    const op=fadeOp(S,a,b,260);
+    E.slider.style.opacity=op; E.slider.style.display=op>0.01?'flex':'none';
+    if(op>0.01){
+      const ein=easeOut(clamp((S-(a-260))/480,0,1));
+      const pp=prog(S,a,b);
+      E.slider.style.left='4%';
+      E.slider.style.transform='translateY('+lerp(45,0,ein)+'%) translateX('+(-pp*40)+'%)';
+    }
+  }
+
+  // 联系卡:升起淡入
+  {
+    const a=9573,b=10600;
+    const op=fadeOp(S,a,b,240);
+    E.card.style.opacity=op; E.card.style.display=op>0.01?'flex':'none';
+    if(op>0.01){ const ein=easeOut(clamp((S-(a-240))/420,0,1)); E.card.style.transform='translateY('+lerp(22,0,ein)+'%)'; }
+  }
+  // 结尾 CTA:淡入
+  {
+    const op=clamp((S-10560)/220,0,1);
+    E.cta.style.opacity=op; E.cta.style.display=op>0.01?'flex':'none';
+  }
+
+  // 补渲染的文字层(导语/图注/段落/Instagram):升起淡入
+  [{el:E.intro,a:380,b:980,r:30},{el:E.cap1,a:2850,b:3450,r:22},{el:E.cap2,a:2950,b:3550,r:22},
+   {el:E.speedo,a:3650,b:4350,r:26},{el:E.ig,a:7850,b:8650,r:28}].forEach(t=>{
+    const op=fadeOp(S,t.a,t.b,300);
+    t.el.style.display=op>0.01?'block':'none';
+    if(op>0.01){
+      t.el.style.opacity=op;
+      const ein=easeOut(clamp((S-(t.a-300))/((t.b-t.a)+300),0,1));
+      t.el.style.transform='translateY('+lerp(t.r,-t.r,ein)+'px)';
+    }
+  });
+
+  // 段落淡入(用 watch 之外不画, 仅 readout)
+  // ---- 高亮正在触发的效果 + 列表 ----
+  const al=document.getElementById('activeList'); al.innerHTML='';
+  effects.forEach(f=>{
+    const on=S>=f.a&&S<=f.b;
+    fxEls[f.id].classList.toggle('act',on);
+    if(on){
+      const colorMap={pin:'#3a3a3a',zoom:'#b8923f',par:'#26346b',stag:'#2f8f86',rev:'#a59b8c',media:'#5b5750'};
+      const d=document.createElement('div');d.className='ae';d.style.borderLeftColor=colorMap[f.t];
+      d.innerHTML='<b>'+f.l+'</b> · '+f.p;al.appendChild(d);
+    }
+  });
+  if(!al.children.length){al.innerHTML='<div class="ae" style="border-color:#ddd;color:#999">— 此处无主动效 —</div>';}
+}
+
+// 拖动 / 点击
+const zone=document.getElementById('scrubzone');
+const tlRect=()=>tl.getBoundingClientRect();
+function pxToScroll(clientY){ const r=tlRect(); return clamp((clientY-r.top)/r.height*MAX,0,MAX); }
+let dragging=false;
+function onMove(e){ const cy=(e.touches?e.touches[0].clientY:e.clientY); update(pxToScroll(cy)); }
+zone.addEventListener('mousedown',e=>{dragging=true;onMove(e);ph.style.cursor='grabbing';});
+ph.addEventListener('mousedown',e=>{dragging=true;ph.style.cursor='grabbing';e.stopPropagation();});
+window.addEventListener('mousemove',e=>{if(dragging)onMove(e);});
+window.addEventListener('mouseup',()=>{dragging=false;ph.style.cursor='grab';});
+zone.addEventListener('click',onMove);
+zone.addEventListener('touchstart',e=>{onMove(e);},{passive:true});
+zone.addEventListener('touchmove',e=>{onMove(e);e.preventDefault();},{passive:false});
+// 滚轮也能驱动
+tl.addEventListener('wheel',e=>{e.preventDefault();const cur=ph.offsetTop/TLH*MAX;update(cur+e.deltaY*4);},{passive:false});
+
+// ===== 本地素材上传 =====
+const media={}; // elId -> {url, kind:'image'|'video'}
+function applyMedia(elId){
+  const el=document.getElementById(elId); if(!el) return;
+  const m=media[elId], oldv=el.querySelector('video.uplv');
+  if(m){
+    if(m.kind==='video'){
+      let v=oldv;
+      if(!v){ v=document.createElement('video'); v.className='uplv'; v.muted=true;v.loop=true;v.autoplay=true;v.setAttribute('playsinline',''); el.appendChild(v); }
+      if(v.getAttribute('src')!==m.url){ v.src=m.url; v.play().catch(()=>{}); }
+      el.style.backgroundImage='none';
+    } else {
+      if(oldv) oldv.remove();
+      el.style.backgroundImage='url("'+m.url+'")';
+    }
+    el.classList.add('hasmedia');
+  } else {
+    if(oldv) oldv.remove();
+    el.style.backgroundImage=''; el.classList.remove('hasmedia');
+  }
+  // 时间线上对应条也标记已换图
+  const fxid=Object.keys(SLOTMAP).find(k=>SLOTMAP[k].slots.some(s=>s.el===elId));
+  if(fxid){ const allDone=SLOTMAP[fxid].slots.some(s=>media[s.el]); fxEls[fxid].classList.toggle('hasimg',allDone); }
+}
+function setFile(elId,file){
+  if(!file) return;
+  const kind=file.type.startsWith('video')?'video':'image';
+  if(media[elId]) URL.revokeObjectURL(media[elId].url);
+  media[elId]={url:URL.createObjectURL(file),kind};
+  applyMedia(elId); buildUploader(selected);
+}
+function clearSlot(elId){ if(media[elId]){ URL.revokeObjectURL(media[elId].url); delete media[elId]; } applyMedia(elId); buildUploader(selected); }
+
+const upHint=document.getElementById('upHint'), upBody=document.getElementById('upBody'),
+      upTitle=document.getElementById('upTitle'), upSlots=document.getElementById('upSlots');
+let selected=null;
+function selectModule(id){
+  selected=id;
+  Object.keys(SLOTMAP).forEach(k=>fxEls[k]&&fxEls[k].classList.toggle('sel',k===id));
+  update(SLOTMAP[id].focus);   // 自动跳到该模块滚动区间
+  buildUploader(id);
+}
+function buildUploader(id){
+  if(!id){ upHint.style.display='block'; upBody.style.display='none'; return; }
+  const mod=SLOTMAP[id];
+  upHint.style.display='none'; upBody.style.display='block';
+  upTitle.textContent='上传到:'+mod.name;
+  upSlots.innerHTML='';
+  mod.slots.forEach(s=>{
+    const m=media[s.el];
+    const row=document.createElement('div'); row.className='up-slot';
+    const thumb=document.createElement('div'); thumb.className='up-thumb';
+    if(m){ if(m.kind==='video'){ const v=document.createElement('video'); v.src=m.url; v.muted=true;v.loop=true;v.autoplay=true;v.setAttribute('playsinline',''); thumb.appendChild(v); } else thumb.style.backgroundImage='url("'+m.url+'")'; }
+    else thumb.textContent='空';
+    const meta=document.createElement('div'); meta.className='up-meta';
+    const nm=document.createElement('div'); nm.className='nm'; nm.textContent=s.label; meta.appendChild(nm);
+    const drop=document.createElement('label'); drop.className='up-drop'; drop.textContent=m?'替换…':(s.video?'选择/拖入 图片或视频':'选择/拖入 图片');
+    const inp=document.createElement('input'); inp.type='file'; inp.accept=s.video?'image/*,video/*':'image/*'; inp.style.display='none';
+    inp.addEventListener('change',e=>{ if(e.target.files[0]) setFile(s.el,e.target.files[0]); });
+    drop.appendChild(inp);
+    drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag');});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));
+    drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag'); if(e.dataTransfer.files[0]) setFile(s.el,e.dataTransfer.files[0]);});
+    meta.appendChild(drop);
+    if(m){ const clr=document.createElement('button'); clr.className='up-clear'; clr.textContent='清除'; clr.onclick=()=>clearSlot(s.el); meta.appendChild(clr); }
+    row.appendChild(thumb); row.appendChild(meta); upSlots.appendChild(row);
+  });
+}
+document.getElementById('upClose').addEventListener('click',()=>{ selected=null; Object.keys(SLOTMAP).forEach(k=>fxEls[k]&&fxEls[k].classList.remove('sel')); buildUploader(null); });
+
+// ===== 文字直接可编辑(点一下即改,仅本次会话) =====
+['pvT1','pvT2','pvSound','pvLogo','pvAllpics','pvCardTxt','pvCardBtn','pvCtaBig','pvCtaRet',
+ 'pvIntro','pvCap1','pvCap2','pvSpeedo','pvIgBig','pvIgHandle'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el){ el.classList.add('editable'); el.setAttribute('contenteditable','true'); el.spellcheck=false;
+    el.addEventListener('mousedown',e=>e.stopPropagation()); }  // 防止落到底层拖拽
+});
+
+update(0);
+buildUploader(null);
+</script>
+</body>
+</html>

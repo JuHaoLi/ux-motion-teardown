@@ -1,0 +1,48 @@
+{
+  "specVersion": "1.0",
+  "elementSource": "mixed",
+  "meta": { "url": "example.com/studio-3d", "title": "自研引擎 3D 站(示例 · mixed)", "capturedAt": "示例", "viewport": { "w": 1280, "h": 587, "dpr": 2 }, "tool": "claude-in-chrome" },
+  "stack": { "framework": "自研引擎(无 GSAP/Lenis/THREE-on-window)", "smoothScroll": "自研(拦滚轮)", "animationLib": "自研 + WAAPI", "webgl": true, "gridSystem": "自研", "pinSpacer": false, "evidence": "measured", "note": "gsapTouched=0 但 DOM 很重(638 div)→ mixed;动效走引擎无关观测 + WAAPI" },
+  "scrollModel": { "type": "hijack", "scroller": "自研(拦 wheel)", "scrollLength": 100, "bodyOverflow": "hidden", "evidence": "measured", "note": "native docH==winH;轴=旅程进度%(合成)" },
+  "designTokens": {
+    "colors": [
+      { "name": "Lavender 底", "value": "#ecebf5", "role": "浅色主舞台底", "evidence": "screenshot" },
+      { "name": "Ink", "value": "#0a0a0a", "role": "文字/标题", "evidence": "screenshot" },
+      { "name": "材质蓝", "value": "#1a2ee0", "role": "3D 材质/强调", "evidence": "screenshot" },
+      { "name": "Hero Dark", "value": "#141416", "role": "canvas hero 底", "evidence": "screenshot" }
+    ],
+    "fonts": [ { "role": "display", "family": "无衬线 grotesk(推断)", "replacement": "Inter Tight / Neue Montreal", "size": "128px", "weight": 500, "evidence": "measured" } ]
+  },
+  "sections": [
+    { "id": "hero", "name": "Hero 3D", "scrollStart": 0, "scrollEnd": 30, "role": "WebGL 十字积木物理堆(蓝/黑/白)", "evidence": "measured" },
+    { "id": "bold", "name": "宣言标题", "scrollStart": 30, "scrollEnd": 55, "role": "DOM 巨标题滚入", "evidence": "measured" },
+    { "id": "reel", "name": "Play Reel", "scrollStart": 55, "scrollEnd": 75, "role": "作品集视频入口", "evidence": "measured" },
+    { "id": "featured", "name": "Featured Work", "scrollStart": 75, "scrollEnd": 100, "role": "精选项目", "evidence": "measured" }
+  ],
+  "frames": [
+    { "progress": 0.0, "caption": "Hero:十字积木堆(蓝/黑/白)静置", "tint": "#141620" },
+    { "progress": 0.2, "caption": "滚动:积木堆物理晃动/镜头推进", "tint": "#101a2e" },
+    { "progress": 0.35, "caption": "积木散开,露出下方 DOM 宣言", "tint": "#12121a" }
+  ],
+  "elements": [
+    { "id": "wordmark", "kind": "text", "section": "hero", "role": "字标(左上)", "text": { "content": "STUDIO", "editable": true }, "render": { "xPct": 3, "wPct": 16, "vAlign": 6, "z": 40, "style": "caption" }, "reveal": { "start": 0, "end": 100 }, "tracks": [] },
+    { "id": "nav", "kind": "text", "section": "hero", "role": "导航(CONTACT · MENU + 音频波形)", "text": { "content": "CONTACT  ·  MENU", "editable": true }, "render": { "xPct": 62, "wPct": 36, "vAlign": 6, "z": 40, "style": "caption" }, "reveal": { "start": 0, "end": 100 }, "tracks": [] },
+    { "id": "tagline", "kind": "text", "section": "hero", "role": "hero 副标题", "text": { "content": "A short studio tagline describing what you make and who it's for.", "editable": true }, "render": { "xPct": 28, "wPct": 40, "vAlign": 12, "z": 30, "style": "body" }, "reveal": { "start": 0, "end": 22 }, "tracks": [] },
+    { "id": "scrollhint", "kind": "text", "section": "hero", "role": "SCROLL TO EXPLORE(WAAPI 箭头 bounce translate3d y 15.4px 3s 线性)", "text": { "content": "SCROLL TO EXPLORE ↓", "editable": true }, "render": { "xPct": 38, "wPct": 24, "vAlign": 88, "z": 30, "style": "caption" }, "reveal": { "start": 0, "end": 30 }, "tracks": [ { "prop": "y", "scrollStart": 0, "scrollEnd": 30, "from": 0, "to": 8, "ease": "none", "evidence": "measured", "note": "WAAPI bounce 3s 循环,此处示意" } ] },
+    { "id": "boldideas", "kind": "text", "section": "bold", "role": "巨标题宣言(128px,从下滚入)", "text": { "content": "Your Bold Statement Here", "editable": true }, "render": { "xPct": 6, "wPct": 60, "vAlign": 45, "z": 20, "style": "display" }, "reveal": { "start": 28, "end": 58 }, "tracks": [] },
+    { "id": "playreel", "kind": "button", "section": "reel", "role": "Play Reel 入口(hover 双字错位)", "text": { "content": "▶ PLAY REEL", "editable": true }, "render": { "xPct": 38, "wPct": 24, "vAlign": 45, "z": 30, "style": "pill" }, "reveal": { "start": 55, "end": 78 }, "tracks": [] },
+    { "id": "featured", "kind": "text", "section": "featured", "role": "Featured Work 标题", "text": { "content": "Featured Work", "editable": true }, "render": { "xPct": 6, "wPct": 50, "vAlign": 30, "z": 20, "style": "display" }, "reveal": { "start": 75, "end": 100 }, "tracks": [] }
+  ],
+  "intent": {
+    "oneLiner": "浅色极简版式框住一块 WebGL 物理 3D hero,滚动=推进 3D + 滚入 DOM 宣言,3D 与文字交替讲故事",
+    "principles": [ "canvas 3D 当主角,浅底 + 黑字 + 蓝材质克制", "滚动推进而非翻页(hijack)", "DOM 巨标题与 3D 场景交织,不是纯 canvas 也不是纯 DOM", "自研引擎:无 GSAP,动效靠观测 + WAAPI 反推" ],
+    "mood": "工作室级、精密、材质感"
+  },
+  "degrade": { "reducedMotion": "3D 定格 + 直接显 DOM 宣言/作品网格", "mobile": "降 WebGL,DOM 单列", "lowEnd": "hero 换静态渲染图" },
+  "acceptance": [
+    { "assert": "native 不滚(docH==winH),滚轮推进 3D + 滚入 DOM", "evidence": "measured" },
+    { "assert": "gsapTouched===0(自研引擎),DOM 动效靠观测/WAAPI", "evidence": "measured" },
+    { "assert": "WAAPI ≥7(scroll 箭头 bounce 3s ×多 + pulse 2s)", "evidence": "measured" }
+  ],
+  "notes": "mixed:frames[](canvas 3D hero 区)+ elements[](DOM 文字段,§P2b 引擎无关观测)并存。真实运行 frames[].screenshot 指逐帧存盘 canvas 截图。"
+}

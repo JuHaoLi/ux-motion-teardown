@@ -1,0 +1,167 @@
+{
+  "specVersion": "1.0",
+  "meta": {
+    "url": "example.com/immersive-scroll",
+    "title": "奢侈品腕表沉浸页(示例 · dom 源)",
+    "capturedAt": "示例",
+    "viewport": { "w": 1280, "h": 587, "dpr": 2 },
+    "tool": "claude-in-chrome"
+  },
+  "stack": {
+    "framework": "Nuxt/Vue", "smoothScroll": "Lenis", "animationLib": "GSAP(闭包隐藏)",
+    "webgl": true, "gridSystem": "Bootstrap", "pinSpacer": false, "evidence": "measured"
+  },
+  "scrollModel": {
+    "type": "hijack", "scroller": ".page__scrollWrapper.lenis",
+    "scrollLength": 10747, "bodyOverflow": "hidden", "evidence": "measured"
+  },
+  "designTokens": {
+    "colors": [
+      { "name": "Stage 近白", "value": "#F5F5F5", "role": "主舞台底", "evidence": "measured" },
+      { "name": "Ink", "value": "#000000", "role": "正文/标题", "evidence": "measured" },
+      { "name": "Taupe", "value": "#7C6758", "role": "body/loader 底", "evidence": "measured" },
+      { "name": "材质蓝", "value": "#26346B", "role": "材质色(非UI)", "evidence": "screenshot" }
+    ],
+    "fonts": [
+      { "role": "display", "family": "BLOCK(base64内嵌)", "replacement": "Jost 300", "size": "71px", "lineHeight": "1.0", "weight": 300, "transform": "uppercase", "evidence": "inferred" },
+      { "role": "body", "family": "«正文衬线字体»", "replacement": "Cormorant Garamond", "size": "21-32px", "weight": 300, "evidence": "measured" },
+      { "role": "button", "family": "«按钮字体»", "replacement": "Cormorant", "size": "18px", "weight": 400, "evidence": "measured" }
+    ]
+  },
+  "sections": [
+    { "id": "hero", "name": "heroBlock", "scrollStart": 0, "scrollEnd": 613, "role": "360°主角 + 逐字巨标题", "evidence": "measured" },
+    { "id": "scrollMedias", "name": "scrollMediasBlock", "scrollStart": 677, "scrollEnd": 3854, "role": "头图微距拉远 + 5图多层视差", "evidence": "measured" },
+    { "id": "interstitial", "name": "(interstitial)", "scrollStart": 3854, "scrollEnd": 5228, "role": "镜头回主角 + 说明段", "evidence": "inferred" },
+    { "id": "video", "name": "videoBlock", "scrollStart": 5228, "scrollEnd": 5892, "role": "全出血主视频", "evidence": "measured" },
+    { "id": "products", "name": "productsBlock", "scrollStart": 6105, "scrollEnd": 7221, "role": "2×parallaxMediaElt 产品图", "evidence": "measured" },
+    { "id": "textIg", "name": "textBlock", "scrollStart": 8417, "scrollEnd": 8624, "role": "Instagram 社群召集", "evidence": "measured" },
+    { "id": "slider", "name": "sliderBlock", "scrollStart": 8837, "scrollEnd": 9360, "role": "横向轮播 trackOuter 5116px", "evidence": "measured" },
+    { "id": "contact", "name": "textBlock--contact", "scrollStart": 9573, "scrollEnd": 10533, "role": "双图底 + 白卡 + 黑CTA", "evidence": "measured" },
+    { "id": "push", "name": "pushPageBlock", "scrollStart": 10747, "scrollEnd": 11334, "role": "CONTINUE THE STORY", "evidence": "measured" }
+  ],
+  "elements": [
+    { "id": "canvas-hero", "kind": "canvas3d", "section": "hero", "role": "WebGL 主角,钉死全程,滚动驱动相机推近",
+      "render": { "fullBleed": true, "z": 10 },
+      "reveal": { "start": 0, "end": 4200 },
+      "tracks": [ { "prop": "opacity", "scrollStart": 1300, "scrollEnd": 1700, "from": 1, "to": 0.12, "ease": "none", "evidence": "screenshot" } ] },
+
+    { "id": "hero-title", "kind": "text", "section": "hero", "role": "巨标题,逐字符 stagger 揭示",
+      "text": { "content": "SECTION TITLE · SERVING SUBTITLE LINE", "editable": true },
+      "render": { "xPct": 8, "wPct": 84, "vAlign": 54, "z": 25, "style": "display" },
+      "reveal": { "start": 0, "end": 1900 },
+      "tracks": [ { "prop": "clip", "scrollStart": 896, "scrollEnd": 1343, "from": 0, "to": 1, "ease": "none", "parallaxCoef": 1, "evidence": "measured", "note": "~10字符阶梯 opacity,SplitText 逐字" } ] },
+
+    { "id": "allpics", "kind": "button", "section": "scrollMedias", "role": "ALL PICTURES 白胶囊,宽度展开揭示",
+      "text": { "content": "▣ ALL PICTURES", "editable": true },
+      "render": { "xPct": 38, "wPct": 24, "vAlign": 84, "z": 26, "style": "pill" },
+      "reveal": { "start": 200, "end": 2600 },
+      "tracks": [ { "prop": "width", "scrollStart": 0, "scrollEnd": 1343, "from": 0, "to": 166, "ease": "power2.out", "evidence": "measured" } ] },
+
+    { "id": "craft-img-1", "kind": "image", "section": "scrollMedias", "role": "头图:入场满屏微距→线性缩回原寸",
+      "asset": { "file": "scrollMediasBlock1.webp", "naturalW": 2160, "naturalH": 2883, "placeholder": "gray-box", "bytes": "unavailable(CORS)", "evidence": "measured" },
+      "render": { "xPct": 39, "wPct": 22, "z": 20 },
+      "reveal": { "start": 200, "end": 2700 },
+      "tracks": [ { "prop": "scale", "scrollStart": 800, "scrollEnd": 2400, "from": 2.5, "to": 1.0, "ease": "none", "clamp": true, "parallaxCoef": 0.51, "evidence": "measured", "note": "宽度曲线每200px匀掉~114px=线性" } ] },
+
+    { "id": "craft-img-2", "kind": "image", "section": "scrollMedias", "role": "小图·实拍",
+      "asset": { "file": "scrollMediasBlock2.webp", "naturalW": 1596, "naturalH": 2121, "placeholder": "gray-box", "evidence": "measured" },
+      "render": { "xPct": 58, "wPct": 18, "z": 19 },
+      "reveal": { "start": 2200, "end": 3000 },
+      "tracks": [ { "prop": "scale", "scrollStart": 2200, "scrollEnd": 3000, "from": 1.0, "to": 1.10, "ease": "none", "parallaxCoef": 0.87, "evidence": "measured" } ] },
+
+    { "id": "craft-img-3", "kind": "image", "section": "scrollMedias", "role": "陈列图",
+      "asset": { "file": "scrollMediasBlock3.webp", "naturalW": 896, "naturalH": 1194, "placeholder": "gray-box", "evidence": "measured" },
+      "render": { "xPct": 64, "wPct": 34, "z": 19 },
+      "reveal": { "start": 2400, "end": 3200 },
+      "tracks": [ { "prop": "scale", "scrollStart": 2400, "scrollEnd": 3200, "from": 1.0, "to": 1.10, "ease": "none", "parallaxCoef": 1.05, "evidence": "measured" } ] },
+
+    { "id": "craft-img-4", "kind": "image", "section": "scrollMedias", "role": "生活方式横图",
+      "asset": { "file": "scrollMediasBlock4.webp", "naturalW": 2252, "naturalH": 1688, "placeholder": "gray-box", "evidence": "measured" },
+      "render": { "xPct": 6, "wPct": 42, "z": 19 },
+      "reveal": { "start": 2600, "end": 3600 },
+      "tracks": [ { "prop": "scale", "scrollStart": 2600, "scrollEnd": 3600, "from": 1.0, "to": 1.10, "ease": "none", "parallaxCoef": 0.81, "evidence": "measured" } ] },
+
+    { "id": "craft-img-5", "kind": "image", "section": "scrollMedias", "role": "小图",
+      "asset": { "file": "scrollMediasBlock5.webp", "naturalW": 864, "naturalH": 1160, "placeholder": "gray-box", "evidence": "measured" },
+      "render": { "xPct": 70, "wPct": 18, "z": 19 },
+      "reveal": { "start": 3200, "end": 3800 },
+      "tracks": [ { "prop": "scale", "scrollStart": 3200, "scrollEnd": 3800, "from": 1.0, "to": 1.10, "ease": "none", "parallaxCoef": 1.06, "evidence": "measured" } ] },
+
+    { "id": "cap-1", "kind": "text", "section": "scrollMedias", "role": "图注",
+      "text": { "content": "SHORT ALL-CAPS CAPTION HIGHLIGHTING A KEY FEATURE OR VARIANT", "editable": true },
+      "render": { "xPct": 6, "wPct": 46, "vAlign": 78, "z": 24, "style": "caption" },
+      "reveal": { "start": 2850, "end": 3450 }, "tracks": [] },
+
+    { "id": "cap-2", "kind": "text", "section": "scrollMedias", "role": "图注",
+      "text": { "content": "SECONDARY CAPTION LINE FOR A SUPPORTING DETAIL", "editable": true },
+      "render": { "xPct": 54, "wPct": 40, "vAlign": 44, "z": 24, "style": "caption" },
+      "reveal": { "start": 2950, "end": 3550 }, "tracks": [] },
+
+    { "id": "speedo", "kind": "text", "section": "interstitial", "role": "段落",
+      "text": { "content": "A descriptive paragraph outlining the product's distinctive design cues and character.", "editable": true },
+      "render": { "xPct": 45, "wPct": 46, "vAlign": 26, "z": 24, "style": "body" },
+      "reveal": { "start": 3650, "end": 4350 }, "tracks": [] },
+
+    { "id": "video-main", "kind": "video", "section": "video", "role": "全出血主视频,入场偏大再缩到贴满",
+      "asset": { "file": "videoBlock.mp4", "naturalW": 1920, "naturalH": 1080, "placeholder": "film-strip", "evidence": "measured" },
+      "render": { "fullBleed": true, "z": 15 },
+      "reveal": { "start": 5228, "end": 5892 },
+      "tracks": [ { "prop": "scale", "scrollStart": 5050, "scrollEnd": 5450, "from": 1.18, "to": 1.0, "ease": "power2.out", "evidence": "inferred" } ] },
+
+    { "id": "prod-1", "kind": "image", "section": "products", "role": "产品图1,parallaxMediaElt",
+      "asset": { "file": "productsBlock1.webp", "naturalW": 894, "naturalH": 1192, "placeholder": "gray-box", "evidence": "measured" },
+      "render": { "xPct": 15, "wPct": 31, "z": 18 }, "reveal": { "start": 6105, "end": 7221 }, "tracks": [] },
+    { "id": "prod-2", "kind": "image", "section": "products", "role": "产品图2,parallaxMediaElt",
+      "asset": { "file": "productsBlock2.webp", "naturalW": 894, "naturalH": 1192, "placeholder": "gray-box", "evidence": "measured" },
+      "render": { "xPct": 53, "wPct": 31, "z": 18 }, "reveal": { "start": 6365, "end": 7221 }, "tracks": [] },
+
+    { "id": "ig", "kind": "text", "section": "textIg", "role": "Instagram 社群召集",
+      "text": { "content": "JOIN OUR COMMUNITY ON INSTAGRAM · @YOURHANDLE", "editable": true },
+      "render": { "xPct": 8, "wPct": 84, "vAlign": 32, "z": 24, "style": "display" },
+      "reveal": { "start": 7850, "end": 8650 }, "tracks": [] },
+
+    { "id": "slider-set", "kind": "image", "section": "slider", "role": "横向轮播(5槽),trackOuter 平移",
+      "asset": { "file": "sliderBlock1-4.webp", "placeholder": "gray-box", "evidence": "measured" },
+      "render": { "slots": 5, "z": 18, "style": "slider" },
+      "reveal": { "start": 8837, "end": 9400 },
+      "tracks": [ { "prop": "x", "scrollStart": 8837, "scrollEnd": 9400, "from": 0, "to": -40, "ease": "none", "evidence": "inferred", "note": "trackOuter translateX,推断 scroll-linked" } ] },
+
+    { "id": "card", "kind": "text", "section": "contact", "role": "联系白卡 + 黑CTA",
+      "text": { "content": "MORE INFORMATION ABOUT THE PRODUCT · CONTACT US", "editable": true },
+      "render": { "xPct": 30, "wPct": 40, "vAlign": 40, "z": 30, "style": "card" },
+      "reveal": { "start": 9573, "end": 10600 }, "tracks": [] },
+
+    { "id": "cta", "kind": "text", "section": "push", "role": "结尾 CTA",
+      "text": { "content": "CONTINUE THE STORY · BACK", "editable": true },
+      "render": { "xPct": 8, "wPct": 84, "vAlign": 34, "z": 30, "style": "display" },
+      "reveal": { "start": 10600, "end": 11334 }, "tracks": [] }
+  ],
+  "intent": {
+    "oneLiner": "一个3D主角钉全程,前景工艺图入场微距再拉远,巨号细体大写标题逐字揭示",
+    "principles": [
+      "克制即奢侈:近乎无强调色,视觉重量交给字号与留白",
+      "多层视差造景深:同屏元素不同滚动速度",
+      "材质当颜色:金属材质色不是UI色",
+      "进场靠位移+缩放而非纯淡入"
+    ],
+    "mood": "奢侈品的克制张力"
+  },
+  "degrade": {
+    "reducedMotion": "关视差/缩放/镜头,只保留 opacity 到位",
+    "mobile": "降 WebGL、单列、缩短滚程",
+    "lowEnd": "canvas 降配或换静态海报"
+  },
+  "acceptance": [
+    { "assert": "scrollTop=1300 时 craft-img-1 的 scale≈2.03(±0.1)", "evidence": "measured" },
+    { "assert": "canvas-hero 全程视口 y 恒为 0(视差系数0)", "evidence": "measured" },
+    { "assert": "hero-title 在 896→1343 逐字符 opacity 到 1", "evidence": "measured" }
+  ],
+  "storyboard": [
+    { "scrollTop": 0, "caption": "主角居中 + SECTION TITLE + 360°" },
+    { "scrollTop": 1300, "caption": "scrollMediasBlock1 满屏微距 + ALL PICTURES" },
+    { "scrollTop": 3100, "caption": "编辑式两列:陈列图 + 生活方式 + 图注" },
+    { "scrollTop": 5500, "caption": "videoBlock 全屏主视频" },
+    { "scrollTop": 9700, "caption": "MORE INFORMATION 白卡 + CONTACT 黑钮" },
+    { "scrollTop": 10747, "caption": "CONTINUE THE STORY + BACK" }
+  ]
+}

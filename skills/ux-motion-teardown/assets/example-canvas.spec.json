@@ -1,0 +1,87 @@
+{
+  "specVersion": "1.0",
+  "elementSource": "canvas-internal",
+  "meta": {
+    "url": "example.com/webgl-experience",
+    "title": "纯 WebGL 体验站(示例 · canvas-internal)",
+    "capturedAt": "示例",
+    "viewport": { "w": 1280, "h": 587, "dpr": 2 },
+    "tool": "claude-in-chrome"
+  },
+  "stack": {
+    "framework": "自研引擎(推断)", "smoothScroll": "自研 scroll(拦滚轮驱动)",
+    "animationLib": "自研 + WAAPI", "webgl": true, "gridSystem": "无(纯 canvas)",
+    "pinSpacer": false, "evidence": "measured",
+    "note": "GSAP/Lenis/THREE 均未暴露 window;_gsap 触达 0;内容全在 WebGL2 canvas"
+  },
+  "scrollModel": {
+    "type": "hijack", "scroller": "自研 scroll(拦 wheel)",
+    "scrollLength": 100, "bodyOverflow": "hidden", "evidence": "measured",
+    "note": "native 滚动为 0(docH==winH);滚轮被拦→驱动 canvas 旅程。轴=旅程进度%(合成,非实测 px)"
+  },
+  "designTokens": {
+    "colors": [
+      { "name": "Void 底", "value": "#0a0a0c", "role": "全屏暗场底", "evidence": "screenshot" },
+      { "name": "Ink 浅", "value": "#e8e8ea", "role": "文字/导航", "evidence": "screenshot" },
+      { "name": "Accent Teal", "value": "#3fb6c8", "role": "描边/高光", "evidence": "screenshot" },
+      { "name": "Accent Blue", "value": "#4a6cff", "role": "能量/粒子", "evidence": "screenshot" }
+    ],
+    "fonts": [
+      { "role": "mono-ui", "family": "等宽无衬线(推断)", "replacement": "JetBrains Mono / Space Mono", "transform": "uppercase", "size": "11-15px", "evidence": "screenshot" }
+    ]
+  },
+  "sections": [
+    { "id": "intro", "name": "Intro 起点", "scrollStart": 0, "scrollEnd": 25, "role": "全息 logo 环 + 粒子", "evidence": "screenshot" },
+    { "id": "journey", "name": "粒子飞行", "scrollStart": 25, "scrollEnd": 55, "role": "粒子爆发→点云景观飞越", "evidence": "screenshot" },
+    { "id": "gallery", "name": "WORK 3D 画廊", "scrollStart": 55, "scrollEnd": 100, "role": "悬浮项目卡墙(/work)", "evidence": "screenshot" }
+  ],
+  "frames": [
+    { "progress": 0.0, "caption": "全息 logo 环(起点,粒子微动)", "tint": "#0c1416" },
+    { "progress": 0.33, "caption": "滚轮驱动:粒子爆发 → 点云景观飞越", "tint": "#0e1a12" },
+    { "progress": 0.66, "caption": "进入项目画廊:项目卡浮现", "tint": "#1a1030" },
+    { "progress": 1.0, "caption": "3D 项目墙:精选项目卡浮现", "tint": "#2a1030" }
+  ],
+  "elements": [
+    { "id": "nav", "kind": "text", "section": "intro", "role": "顶部导航(WORK/CONTACT + 音频波形)",
+      "text": { "content": "WORK  〜  CONTACT", "editable": true },
+      "render": { "xPct": 60, "wPct": 36, "vAlign": 6, "z": 40, "style": "caption" },
+      "reveal": { "start": 0, "end": 100 }, "tracks": [] },
+    { "id": "switcher", "kind": "text", "section": "intro", "role": "项目切换器 << 名称 >>",
+      "text": { "content": "<<  PROJECT NAME  >>", "editable": true },
+      "render": { "xPct": 62, "wPct": 34, "vAlign": 18, "z": 40, "style": "caption" },
+      "reveal": { "start": 0, "end": 100 }, "tracks": [] },
+    { "id": "ticker", "kind": "text", "section": "intro", "role": "字幕跑马灯(WAAPI:translate3d 0→-100% · 9s 无限线性 ·两份做 seamless loop)",
+      "text": { "content": "STUDIO TAGLINE · MARQUEE TEXT · ", "editable": true },
+      "render": { "xPct": 0, "wPct": 40, "vAlign": 92, "z": 24, "style": "caption" },
+      "reveal": { "start": 0, "end": 100 },
+      "tracks": [ { "prop": "x", "scrollStart": 0, "scrollEnd": 100, "from": 0, "to": -40, "ease": "none", "evidence": "measured", "note": "时间轴 9s 循环(WAAPI),此处映射到滚动仅示意" } ] },
+    { "id": "menu", "kind": "text", "section": "gallery", "role": "分类菜单(进画廊后出现)",
+      "text": { "content": "WHAT ARE YOU LOOKING FOR? → CATEGORY A / CATEGORY B / CATEGORY C / CATEGORY D", "editable": true },
+      "render": { "xPct": 3, "wPct": 26, "vAlign": 42, "z": 30, "style": "caption" },
+      "reveal": { "start": 55, "end": 100 }, "tracks": [] },
+    { "id": "ask", "kind": "button", "section": "gallery", "role": "AI 问答入口",
+      "text": { "content": "ASK…", "editable": true },
+      "render": { "xPct": 3, "wPct": 20, "vAlign": 84, "z": 30, "style": "pill" },
+      "reveal": { "start": 60, "end": 100 }, "tracks": [] }
+  ],
+  "intent": {
+    "oneLiner": "滚轮不是翻页而是驾驶:一场从抽象 logo 穿越粒子宇宙、降落到 3D 项目墙的 WebGL 飞行",
+    "principles": [
+      "内容即引擎:全部叙事在 canvas 里,DOM 只留极简 chrome",
+      "滚动=推进旅程(hijack),不是滚动文档",
+      "暗场 + 冷色高光,让粒子/材质当主角",
+      "预加载藏重(资源计数 loader)+ 点击进入门(音频/WebGL 手势)"
+    ],
+    "mood": "赛博/深空/工程感的沉浸"
+  },
+  "degrade": {
+    "reducedMotion": "canvas 降为静态海报 + 直接列 WORK 网格",
+    "mobile": "降粒子数/分辨率,或走 DOM 版项目列表",
+    "lowEnd": "跳过飞行,直达画廊静态版"
+  },
+  "acceptance": [
+    { "assert": "native 文档不滚动(docH==winH),滚轮改变 canvas 场景", "evidence": "measured" },
+    { "assert": "WAAPI getAnimations() ≥3(ticker×2 9s + pulse 2s)", "evidence": "measured" }
+  ],
+  "notes": "canvas-internal:元素扒不到 DOM,主叙事用 frames[] 截图序列表达;DOM 侧 chrome(nav/switcher/ticker/menu/ask)与 WAAPI 动效照常入 elements。真实 skill 运行时 frames[].screenshot 指向逐帧存盘的 canvas 截图(相对路径)。"
+}

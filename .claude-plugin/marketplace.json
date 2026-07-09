@@ -1,0 +1,13 @@
+{
+  "name": "ux-motion-teardown",
+  "owner": {
+    "name": "JuHaoLi"
+  },
+  "plugins": [
+    {
+      "name": "ux-motion-teardown",
+      "source": "./",
+      "description": "拆解网站动效/滚动/交互设计 → spec + 设计手册 + 可交互结构示意图"
+    }
+  ]
+}

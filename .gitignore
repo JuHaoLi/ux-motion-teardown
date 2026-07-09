@@ -1,0 +1,14 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python (若日后加脚本)
+__pycache__/
+*.pyc
+.venv/
+
+# logs / tmp
+*.log
+tmp/
